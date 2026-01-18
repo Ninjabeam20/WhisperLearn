@@ -65,6 +65,11 @@ cd backend && npm run dev
   - `POST /api/upload` - Upload audio files
 - **Uploads**: Files are stored in `backend/uploads/`
 - **Dependencies**: Express, Multer, CORS, Mongoose (optional)
+- To run the Whisper model with the backend
+  1.Install Python 3.10.(Ps.dont use any version ahead of 3.10 ,it may not be stable)
+  2.Install FFmpeg and add it to their System Path.
+  3.Run pip install -r backend/requirements.txt.
+  4.Run npm install in the backend folder.
 
 ### Frontend (React + Vite)
 
