@@ -6,7 +6,7 @@ import shutil
 
 # 1. Setup Configuration
 # You can change 'tiny' to 'base' or 'small' here if you want
-MODEL_TYPE = "tiny" 
+MODEL_TYPE = "base" 
 SEGMENT_LENGTH_MINUTES = 10 
 
 def process_audio(input_file, output_file):

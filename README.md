@@ -28,6 +28,38 @@ npm run install-all
 
 This installs dependencies in both `frontend/` and `backend/` directories.
 
+#### IMPORTANT
+🐍 Python Setup (Required for AI Features)
+This project uses a local Python script to process audio. You can run this in two ways:
+
+Option A: The Recommended Way (Using Virtual Env)
+This keeps your system clean.
+
+Navigate to the backend folder.
+Create the environment:
+code
+Bash
+python -m venv venv
+# OR for some Mac/Linux setups:
+python3 -m venv venv
+Install dependencies (You do not need to activate the venv, the code finds it automatically!):
+code
+Bash
+# Windows:
+./venv/Scripts/pip install openai-whisper pydub torch torchvision torchaudio
+
+# Mac/Linux:
+./venv/bin/pip install openai-whisper pydub torch torchvision torchaudio
+Option B: The "Just make it work" Way (Global Install)
+If you don't want to deal with folders, just install globally on your computer:
+
+code
+Bash
+pip install openai-whisper pydub torch torchvision torchaudio
+⚠️ Important: You must have FFmpeg installed and added to your system PATH for audio processing to work.
+
+
+
 #### 2. Running the Application
 
 **Option A: Run both frontend and backend together (recommended for development)**
@@ -97,6 +129,10 @@ Create a `.env` file in the `backend/` directory (optional):
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 ```
+
+
+
+
 
 ### Notes
 

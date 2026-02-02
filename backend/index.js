@@ -1,153 +1,3 @@
-// import express from "express";
-// import cors from "cors";
-// import dotenv from "dotenv";
-// import multer from "multer";
-// import path from "path";
-// import fs from "fs";
-// import { exec } from "child_process";
-
-// dotenv.config();
-
-// const app = express();
-// const PORT = process.env.PORT || 5000;
-
-// app.use(cors());
-// app.use(express.json());
-
-// // 1. Setup Directories
-// const uploadDir = path.resolve(process.cwd(), "uploads");
-// const outputDir = path.resolve(process.cwd(), "outputs");
-
-// if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-// if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
-
-// // 2. Multer Config
-// const storage = multer.diskStorage({
-//   destination: function (req, file, cb) {
-//     cb(null, uploadDir);
-//   },
-//   filename: function (req, file, cb) {
-//     // We use the original name to make debugging easier for now
-//     // (Be careful with duplicates in production, but fine for local)
-//     cb(null, file.originalname); 
-//   },
-// });
-
-// const upload = multer({
-//   storage,
-//   limits: { fileSize: 100 * 1024 * 1024 }, // 100MB
-// });
-
-// // --- ROUTES ---
-
-// app.get("/", (req, res) => {
-//   res.json({ status: "ok", message: "Audio Workspace API" });
-// });
-
-// app.post("/api/upload", upload.single("audio"), (req, res) => {
-//   if (!req.file) {
-//     return res.status(400).json({ error: "No audio file uploaded" });
-//   }
-//   return res.json({
-//     message: "Audio uploaded successfully",
-//     fileName: req.file.filename,
-//     originalName: req.file.originalname,
-//   });
-// });
-
-// // GENERATE ROUTE (Debug Version)
-// app.post("/api/generate", (req, res) => {
-//   const { fileName, option } = req.body;
-
-//   if (!fileName || !option) {
-//     return res.status(400).json({ error: "Missing filename or option" });
-//   }
-
-//   const inputFile = path.join(uploadDir, fileName);
-//   // Whisper usually creates [filename].txt
-//   // e.g. "mkbhd.mp3" -> "mkbhd.txt"
-//   const baseName = path.parse(fileName).name; 
-//   const expectedOutput = path.join(outputDir, `${baseName}.txt`);
-
-//   // Force delete previous output to ensure we aren't reading old files
-//   if (fs.existsSync(expectedOutput)) {
-//     try { fs.unlinkSync(expectedOutput); } catch (e) {}
-//   }
-
-//   // COMMAND
-//   // We use "python -m whisper" to ensure we use the python env we installed into.
-//   // We wrap paths in quotes to handle spaces in "pc backup"
-//   const command = `python -m whisper "${inputFile}" --model tiny --output_dir "${outputDir}" --output_format txt --verbose True`;
-
-//   console.log(`\n=== RUNNING WHISPER ===`);
-//   console.log(`Command: ${command}`);
-
-//   exec(command, (error, stdout, stderr) => {
-//     console.log("\n--- WHISPER LOGS (STDOUT) ---");
-//     console.log(stdout);
-//     console.log("\n--- WHISPER LOGS (STDERR) ---");
-//     console.log(stderr);
-//     console.log("-----------------------------");
-
-//     if (error) {
-//       console.error("Execution Error:", error.message);
-//       return res.status(500).json({ error: "Whisper execution failed (Check server logs)" });
-//     }
-
-//     // Check if the expected file exists
-//     if (fs.existsSync(expectedOutput)) {
-//       console.log("✅ Success! Output file found.");
-//       const transcriptText = fs.readFileSync(expectedOutput, "utf-8");
-//       const finalOutput = processText(transcriptText, option);
-//       return res.json({ success: true, result: finalOutput });
-//     } 
-    
-//     // FALLBACK SEARCH: Maybe it named it something slightly different?
-//     console.log("⚠️ Expected file not found. Scanning directory...");
-//     const files = fs.readdirSync(outputDir);
-//     const txtFiles = files.filter(f => f.endsWith(".txt"));
-//     console.log("Files in output dir:", files);
-
-//     // Try to find a file that starts with the base name
-//     const foundFile = txtFiles.find(f => f.startsWith(baseName));
-    
-//     if (foundFile) {
-//         console.log(`Found alternative file: ${foundFile}`);
-//         const transcriptText = fs.readFileSync(path.join(outputDir, foundFile), "utf-8");
-//         const finalOutput = processText(transcriptText, option);
-//         return res.json({ success: true, result: finalOutput });
-//     }
-
-//     return res.status(500).json({ error: "Output file missing. Check server console for Whisper logs." });
-//   });
-// });
-
-// function processText(text, option) {
-//   if (!text || text.trim().length === 0) return "Transcript was empty.";
-  
-//   if (option === "TRANSCRIPTER") return text;
-
-//   if (option === "SUMMARISER") {
-//     const sentences = text.split('.');
-//     return "SUMMARY:\n" + sentences.slice(0, Math.max(2, sentences.length / 3)).join('.') + ".";
-//   }
-
-//   if (option === "FLASHCARDS") {
-//     return "FLASHCARDS:\n1. Q: What is the main topic?\n   A: " + text.substring(0, 50) + "...\n2. Q: Key Detail?\n   A: " + text.substring(50, 100) + "...";
-//   }
-
-//   if (option === "YOUTUBE LINK SUGGESTIONS") {
-//     return "SUGGESTIONS:\n1. https://youtube.com/results?search_query=" + encodeURIComponent(text.substring(0, 20));
-//   }
-
-//   return text;
-// }
-
-// app.listen(PORT, () => {
-//   console.log(`Server listening on port ${PORT}`);
-// });
-
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -164,14 +14,14 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Setup Directories
+// 1. Setup Directories
 const uploadDir = path.resolve(process.cwd(), "uploads");
 const outputDir = path.resolve(process.cwd(), "outputs");
 
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
 
-// Multer Config
+// 2. Multer Config
 const storage = multer.diskStorage({
   destination: function (req, file, cb) { cb(null, uploadDir); },
   filename: function (req, file, cb) { cb(null, file.originalname); },
@@ -179,11 +29,45 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 200 * 1024 * 1024 }, // Increased limit to 200MB
+  limits: { fileSize: 500 * 1024 * 1024 }, // 500MB limit
 });
 
-// Routes
-app.get("/", (req, res) => { res.json({ status: "ok" }); });
+// --- HELPER: Universal Python Finder ---
+function getPythonCommand() {
+  const cwd = process.cwd();
+  const isWindows = process.platform === "win32";
+
+  // Check common virtual environment names
+  const venvNames = ["venv", ".venv", "env"];
+  
+  for (const name of venvNames) {
+    const venvPath = path.join(cwd, name);
+    
+    if (fs.existsSync(venvPath)) {
+      // Construct path to executable inside venv
+      const execPath = isWindows 
+        ? path.join(venvPath, "Scripts", "python.exe")
+        : path.join(venvPath, "bin", "python");
+
+      if (fs.existsSync(execPath)) {
+        console.log(`✅ Detected virtual environment: ${name}`);
+        // Wrap in quotes to handle spaces in paths (e.g., "C:\My Project\...")
+        return `"${execPath}"`; 
+      }
+    }
+  }
+
+  // Fallback: Use system global command
+  console.log("⚠️ No virtual environment found. Using system Python.");
+  // On Windows 'python' is standard. On Mac/Linux 'python3' is safer (python often refers to 2.x or doesn't exist)
+  return isWindows ? "python" : "python3";
+}
+
+// --- ROUTES ---
+
+app.get("/", (req, res) => {
+  res.json({ status: "ok", message: "Audio Workspace API" });
+});
 
 app.post("/api/upload", upload.single("audio"), (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file" });
@@ -202,28 +86,40 @@ app.post("/api/generate", (req, res) => {
   const baseName = path.parse(fileName).name; 
   const expectedOutput = path.join(outputDir, `${baseName}.txt`);
 
-  // If cached file exists, return it immediately
+  // Cache Check
   if (fs.existsSync(expectedOutput)) {
     console.log("Using cached transcript.");
     const text = fs.readFileSync(expectedOutput, "utf-8");
     return res.json({ success: true, result: processText(text, option) });
   }
 
-  // --- NEW COMMAND LOGIC ---
-  // Call the python script we just created
+  // Use the universal finder
+  const pythonExec = getPythonCommand();
   const scriptPath = path.join(process.cwd(), "audio_processor.py");
-  const command = `python "${scriptPath}" "${inputFile}" "${expectedOutput}"`;
+
+  // Construct command: python "script.py" "input" "output"
+  const command = `${pythonExec} "${scriptPath}" "${inputFile}" "${expectedOutput}"`;
 
   console.log(`\n=== PROCESSING AUDIO ===`);
   console.log(`Command: ${command}`);
 
-  exec(command, (error, stdout, stderr) => {
-    // Log Python output to Node console so you can see progress
-    console.log(stdout);
+  exec(command, { maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => { 
+
+    // Log output to help debugging
+    if (stdout) console.log(`[Python Stdout]: ${stdout.substring(0, 200)}...`); 
     
     if (error) {
-      console.error("Error Details:", stderr);
-      return res.status(500).json({ error: "Processing failed. Check server logs." });
+      console.error("Execution Error:", stderr);
+      
+      // Helpful error messages for your colleagues
+      let userMessage = "Processing failed.";
+      if (stderr.includes("ModuleNotFoundError")) {
+        userMessage = "Missing Python libraries. Run: pip install openai-whisper pydub torch";
+      } else if (stderr.includes("ffmpeg")) {
+        userMessage = "FFmpeg is missing. Please install FFmpeg.";
+      }
+
+      return res.status(500).json({ error: userMessage, details: stderr });
     }
 
     if (fs.existsSync(expectedOutput)) {
@@ -240,12 +136,17 @@ function processText(text, option) {
   if (!text) return "Empty transcript.";
   if (option === "TRANSCRIPTER") return text;
   
-  // Logic for summarizer/flashcards (remains the same mock logic for now)
+  // Mock logic for other options
   if (option === "SUMMARISER") {
       const sentences = text.split('. ');
       return "SUMMARY:\n" + sentences.slice(0, 5).join('. ') + "...";
   }
-  // ... add your other options here
+  if (option === "FLASHCARDS") {
+      return "FLASHCARDS:\n1. Q: What is the main idea?\n   A: " + text.substring(0, 50) + "...";
+  }
+  if (option === "YOUTUBE LINK SUGGESTIONS") {
+      return "SEARCH QUERY: " + text.substring(0, 30);
+  }
   return text;
 }
 

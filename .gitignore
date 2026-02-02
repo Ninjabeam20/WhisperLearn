@@ -1,3 +1,15 @@
-node_modules
-.env.env
+# Node
 node_modules/
+
+# Python
+**/venv/
+__pycache__/
+*.pyc
+
+# Env
+.env
+
+# Generated files
+outputs/
+uploads/
+*.wav
