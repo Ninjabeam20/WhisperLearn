@@ -4,7 +4,9 @@ import dotenv from "dotenv";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import mongoose from "mongoose";
 import { exec } from "child_process";
+import AudioFile from "./models/AudioFile.js";
 
 dotenv.config();
 
@@ -13,6 +15,13 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+
+// --- DATABASE CONNECTION ---
+// Check your Compass screenshot. The DB name on the left was 'whisperlearncompa'
+// Ensure this matches!
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("✅ MongoDB Connected"))
+  .catch((err) => console.error("❌ MongoDB Connection Error:", err));
 
 // 1. Setup Directories
 const uploadDir = path.resolve(process.cwd(), "uploads");
@@ -24,183 +33,199 @@ if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
 // 2. Multer Config
 const storage = multer.diskStorage({
   destination: function (req, file, cb) { cb(null, uploadDir); },
-  filename: function (req, file, cb) { cb(null, file.originalname); },
+  filename: function (req, file, cb) { 
+    const timestamp = Date.now();
+    // REPLACE SPACES WITH UNDERSCORES to avoid command line errors
+    const cleanName = file.originalname.replace(/\s+/g, '_');
+    cb(null, `${timestamp}-${cleanName}`); 
+  },
 });
 
 const upload = multer({
   storage,
-  limits: { fileSize: 500 * 1024 * 1024 }, // 500MB limit
+  limits: { fileSize: 500 * 1024 * 1024 }, 
 });
 
-// --- HELPER: Universal Python Finder ---
+// --- HELPER: Python Finder ---
 function getPythonCommand() {
   const cwd = process.cwd();
   const isWindows = process.platform === "win32";
-
-  // Check common virtual environment names
   const venvNames = ["venv", ".venv", "env"];
   
   for (const name of venvNames) {
     const venvPath = path.join(cwd, name);
-    
     if (fs.existsSync(venvPath)) {
-      // Construct path to executable inside venv
       const execPath = isWindows 
         ? path.join(venvPath, "Scripts", "python.exe")
         : path.join(venvPath, "bin", "python");
-
-      if (fs.existsSync(execPath)) {
-        console.log(`✅ Detected virtual environment: ${name}`);
-        // Wrap in quotes to handle spaces in paths (e.g., "C:\My Project\...")
-        return `"${execPath}"`; 
-      }
+      if (fs.existsSync(execPath)) return `"${execPath}"`; 
     }
   }
-
-  // Fallback: Use system global command
-  console.log("⚠️ No virtual environment found. Using system Python.");
-  // On Windows 'python' is standard. On Mac/Linux 'python3' is safer (python often refers to 2.x or doesn't exist)
   return isWindows ? "python" : "python3";
 }
 
 // --- ROUTES ---
 
 app.get("/", (req, res) => {
-  res.json({ status: "ok", message: "Audio Workspace API" });
+  res.json({ status: "ok", message: "WhisperLearn API" });
 });
 
-app.post("/api/upload", upload.single("audio"), (req, res) => {
+// UPLOAD ROUTE
+app.post("/api/upload", upload.single("audio"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "No file" });
-  return res.json({
-    message: "Audio uploaded",
-    fileName: req.file.filename,
-    originalName: req.file.originalname,
-  });
+
+  try {
+    console.log(`📂 File Uploaded: ${req.file.filename}`);
+    
+    // Create DB Entry
+    const newAudio = new AudioFile({
+      fileName: req.file.filename,       // e.g. 123456-File_Name.mp3
+      originalName: req.file.originalname, 
+    });
+    
+    await newAudio.save();
+    console.log("✅ Saved to MongoDB");
+
+    return res.json({
+      message: "Audio uploaded",
+      fileName: req.file.filename,
+      originalName: req.file.originalname,
+    });
+  } catch (err) {
+    console.error("Upload Error:", err);
+    return res.status(500).json({ error: "Database error during upload" });
+  }
 });
 
-// app.post("/api/generate", (req, res) => {
-//   const { fileName, option } = req.body;
-//   if (!fileName || !option) return res.status(400).json({ error: "Missing data" });
-
-//   const inputFile = path.join(uploadDir, fileName);
-//   const baseName = path.parse(fileName).name; 
-//   const expectedOutput = path.join(outputDir, `${baseName}.txt`);
-
-//   // Cache Check
-//   if (fs.existsSync(expectedOutput)) {
-//     console.log("Using cached transcript.");
-//     const text = fs.readFileSync(expectedOutput, "utf-8");
-//     return res.json({ success: true, result: processText(text, option) });
-//   }
-
-//   // Use the universal finder
-//   const pythonExec = getPythonCommand();
-//   const scriptPath = path.join(process.cwd(), "audio_processor.py");
-
-//   // Construct command: python "script.py" "input" "output"
-//   const command = `${pythonExec} "${scriptPath}" "${inputFile}" "${expectedOutput}"`;
-
-//   console.log(`\n=== PROCESSING AUDIO ===`);
-//   console.log(`Command: ${command}`);
-
-//   exec(command, { maxBuffer: 1024 * 1024 * 10 }, (error, stdout, stderr) => { 
-
-//     // Log output to help debugging
-//     if (stdout) console.log(`[Python Stdout]: ${stdout.substring(0, 200)}...`); 
-    
-//     if (error) {
-//       console.error("Execution Error:", stderr);
-      
-//       // Helpful error messages for your colleagues
-//       let userMessage = "Processing failed.";
-//       if (stderr.includes("ModuleNotFoundError")) {
-//         userMessage = "Missing Python libraries. Run: pip install openai-whisper pydub torch";
-//       } else if (stderr.includes("ffmpeg")) {
-//         userMessage = "FFmpeg is missing. Please install FFmpeg.";
-//       }
-
-//       return res.status(500).json({ error: userMessage, details: stderr });
-//     }
-
-//     if (fs.existsSync(expectedOutput)) {
-//       const transcriptText = fs.readFileSync(expectedOutput, "utf-8");
-//       const finalOutput = processText(transcriptText, option);
-//       res.json({ success: true, result: finalOutput });
-//     } else {
-//       res.status(500).json({ error: "Output file not found." });
-//     }
-//   });
-// });
-
-app.post("/api/generate", (req, res) => {
-  const { fileName, option } = req.body;
+// GENERATE ROUTE
+app.post("/api/generate", async (req, res) => {
+  const { fileName, option } = req.body; // fileName might be "brian.mp3"
+  
   if (!fileName || !option) return res.status(400).json({ error: "Missing data" });
 
-  const inputFile = path.join(uploadDir, fileName);
-  const baseName = path.parse(fileName).name; 
-  // This is the transcript text file created by Whisper in the previous step
-  const transcriptFile = path.join(outputDir, `${baseName}.txt`);
+  try {
+    // 1. FIND IN DB FIRST
+    let audioDoc = await AudioFile.findOne({ fileName: fileName.trim() });
+    
+    if (!audioDoc) {
+        // Loose search if frontend sent originalName instead of the timestamped fileName
+        audioDoc = await AudioFile.findOne({ 
+            $or: [
+                { fileName: { $regex: fileName.trim(), $options: 'i' } },
+                { originalName: { $regex: fileName.trim(), $options: 'i' } }
+            ]
+        });
+    }
 
-  // 1. GENERATE TRANSCRIPT IF MISSING (Fallback)
-  // If the user skipped "Transcriptor" and went straight to "Summarizer",
-  // we might need to run Whisper first to get the text file.
-  if (!fs.existsSync(transcriptFile)) {
-     // ... logic to run audio_processor.py first ...
-     // For now, let's assume they ran Whisper or we trigger it.
-     // To keep it simple: We assume the text file exists.
-     return res.status(400).json({ error: "Please generate a Transcript first." });
+    if (!audioDoc) {
+        return res.status(404).json({ error: `File record not found in DB` });
+    }
+
+    // 2. NOW CONSTRUCT PATHS USING THE ACTUAL FILENAME FROM DB
+    const actualFileName = audioDoc.fileName; // This will be "1770314323452-brian.mp3"
+    const inputFile = path.join(uploadDir, actualFileName);
+    const baseName = path.parse(actualFileName).name; 
+    const transcriptFile = path.join(outputDir, `${baseName}.txt`);
+    
+    const pythonExec = getPythonCommand();
+    const scriptPath = path.join(process.cwd(), "audio_processor.py");
+
+    console.log(`✅ Using actual file: ${actualFileName}`);
+
+    // --- OPTION: TRANSCRIPTER ---
+    if (option === "TRANSCRIPTER") {
+        if (audioDoc.transcript && audioDoc.transcript.length > 5) {
+            console.log("⚡ Returning Transcript from Cache");
+            return res.json({ success: true, result: audioDoc.transcript });
+        }
+
+        const scriptPath = path.join(process.cwd(), "audio_processor.py");
+        // We use the Python Finder helper from earlier in the file
+        const command = `${pythonExec} "${scriptPath}" "${inputFile}" "${transcriptFile}"`;
+        
+        console.log(`\n=== RUNNING WHISPER ===`);
+        console.log(`Command: ${command}`);
+
+        exec(command, async (error, stdout, stderr) => {
+            // LOG EVERYTHING to help debug
+            if (stdout) console.log(`[Python Logs]:\n${stdout}`);
+            if (stderr) console.error(`[Python Errors]:\n${stderr}`);
+
+            // 1. Check for Execution Errors (Crash)
+            if (error) {
+                console.error("❌ Whisper Script Crashed");
+                
+                // Try to find a user-friendly error in the logs
+                let clientError = "Transcription failed.";
+                if (stdout.includes("Could not load audio")) clientError = "Error: Audio file is corrupt or format not supported.";
+                if (stdout.includes("FFmpeg")) clientError = "Error: FFmpeg issue on server.";
+                
+                return res.status(500).json({ error: clientError, details: stderr });
+            }
+
+            // 2. Check for File Existence
+            if (fs.existsSync(transcriptFile)) {
+                const text = fs.readFileSync(transcriptFile, "utf-8");
+
+                if (text.trim().length === 0) {
+                     return res.status(500).json({ error: "Transcription generated empty text. Audio might be silent." });
+                }
+
+                // UPDATE DB
+                audioDoc.transcript = text;
+                await audioDoc.save();
+                console.log("✅ Transcript saved to DB");
+                return res.json({ success: true, result: text });
+            } else {
+                console.error("❌ Script finished but output file is missing.");
+                return res.status(500).json({ error: "Output file missing. Check backend logs for Python errors." });
+            }
+        });
+    }
+
+    // --- OPTION: SUMMARISER ---
+    else if (option === "SUMMARISER") {
+        if (audioDoc.summary) {
+             console.log("⚡ Returning Summary from Cache");
+             return res.json({ success: true, result: audioDoc.summary });
+        }
+
+        // Ensure we have a transcript first
+        if (!fs.existsSync(transcriptFile)) {
+             if (audioDoc.transcript) {
+                // If DB has it but file is missing, recreate file for Python script
+                fs.writeFileSync(transcriptFile, audioDoc.transcript);
+             } else {
+                return res.status(400).json({ error: "Please generate a Transcript first." });
+             }
+        }
+
+        const scriptPath = path.join(process.cwd(), "summarizer.py");
+        const command = `${pythonExec} "${scriptPath}" "${transcriptFile}"`;
+        const env = { ...process.env }; // Pass API keys
+
+        console.log(`Running Summarizer...`);
+        exec(command, { env }, async (error, stdout, stderr) => {
+            if (error) {
+                console.error("Summarizer Error:", stderr);
+                return res.status(500).json({ error: "Summarization failed" });
+            }
+            const summaryText = stdout;
+            // UPDATE DB
+            audioDoc.summary = summaryText;
+            await audioDoc.save();
+            console.log("✅ Summary saved to DB");
+            res.json({ success: true, result: summaryText });
+        });
+    }
+    
+    // Add other options (Flashcards, etc) here...
+
+  } catch (err) {
+      console.error("Server Error:", err);
+      res.status(500).json({ error: "Internal Server Error" });
   }
-
-  // 2. HANDLE OPTIONS
-  if (option === "TRANSCRIPTER") {
-      const text = fs.readFileSync(transcriptFile, "utf-8");
-      return res.json({ success: true, result: text });
-  }
-
-  if (option === "SUMMARISER") {
-      const pythonExec = getPythonCommand(); // Uses our helper to find venv
-      const scriptPath = path.join(process.cwd(), "summarizer.py");
-      
-      // Command: python summarizer.py "outputs/mkbhd.txt"
-      const command = `${pythonExec} "${scriptPath}" "${transcriptFile}"`;
-      
-      console.log(`\n=== RUNNING SUMMARISER ===`);
-      console.log(`Command: ${command}`);
-
-      // We need to pass the ENV variables (like GROQ_API_KEY) to the child process
-      const env = { ...process.env }; 
-
-      exec(command, { env }, (error, stdout, stderr) => {
-          if (error) {
-              console.error("Summarizer Error:", stderr);
-              return res.status(500).json({ error: "Summarization failed. Check server logs." });
-          }
-          // Send the output (Markdown) back to frontend
-          res.json({ success: true, result: stdout });
-      });
-      return; // Stop here, don't run the old mock logic
-  }
-
-  // ... (Keep existing logic for Flashcards/Youtube if you haven't built those scripts yet)
 });
-
-function processText(text, option) {
-  if (!text) return "Empty transcript.";
-  if (option === "TRANSCRIPTER") return text;
-  
-  // Mock logic for other options
-  if (option === "SUMMARISER") {
-      const sentences = text.split('. ');
-      return "SUMMARY:\n" + sentences.slice(0, 5).join('. ') + "...";
-  }
-  if (option === "FLASHCARDS") {
-      return "FLASHCARDS:\n1. Q: What is the main idea?\n   A: " + text.substring(0, 50) + "...";
-  }
-  if (option === "YOUTUBE LINK SUGGESTIONS") {
-      return "SEARCH QUERY: " + text.substring(0, 30);
-  }
-  return text;
-}
 
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);
