@@ -88,7 +88,7 @@ from pydub import AudioSegment
 import shutil
 
 # CONFIGURATION
-MODEL_TYPE = "base" # Changed to 'base' for better accuracy than 'tiny'
+MODEL_TYPE = "tiny" # Changed to 'base' for better accuracy than 'tiny'
 SEGMENT_LENGTH_MINUTES = 10 
 
 # Explicitly set ffmpeg path for Mac if needed (Homebrew location)

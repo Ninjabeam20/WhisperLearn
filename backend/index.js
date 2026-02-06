@@ -266,6 +266,52 @@ app.post("/api/generate", async (req, res) => {
             }
         });
     }
+    // --- OPTION: YOUTUBE LINK SUGGESTIONS ---
+    else if (option === "YOUTUBE LINK SUGGESTIONS") {
+        // 1. Check Cache
+        if (audioDoc.youtubeLinks && audioDoc.youtubeLinks.length > 5) {
+             console.log("⚡ Returning YouTube Links from Cache");
+             return res.json({ success: true, result: audioDoc.youtubeLinks });
+        }
+
+        // 2. Ensure Transcript
+        if (!fs.existsSync(transcriptFile)) {
+             if (audioDoc.transcript) {
+                fs.writeFileSync(transcriptFile, audioDoc.transcript);
+             } else {
+                return res.status(400).json({ error: "Please generate a Transcript first." });
+             }
+        }
+
+        // 3. Run Python
+        const scriptPath = path.join(process.cwd(), "youtubelinks.py");
+        const command = `${pythonExec} "${scriptPath}" "${transcriptFile}"`;
+        
+        console.log(`Running YouTube Search...`);
+        exec(command, async (error, stdout, stderr) => {
+            if (error) {
+                console.error("YouTube Script Error:", stderr);
+                return res.status(500).json({ error: "YouTube search failed" });
+            }
+
+            const jsonOutput = stdout.trim();
+
+            try {
+                // Validate JSON
+                JSON.parse(jsonOutput);
+
+                // 4. Save to DB
+                audioDoc.youtubeLinks = jsonOutput;
+                await audioDoc.save();
+                
+                console.log("✅ YouTube Links saved to DB");
+                res.json({ success: true, result: jsonOutput });
+            } catch (e) {
+                console.error("Invalid JSON from Python:", jsonOutput);
+                res.status(500).json({ error: "Failed to parse YouTube results" });
+            }
+        });
+    }
 
   } catch (err) {
       console.error("Server Error:", err);
