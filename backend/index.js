@@ -219,7 +219,53 @@ app.post("/api/generate", async (req, res) => {
         });
     }
     
-    // Add other options (Flashcards, etc) here...
+  // --- OPTION: FLASHCARDS ---
+    else if (option === "FLASHCARDS") {
+        // 1. Check DB Cache
+        if (audioDoc.flashcards && audioDoc.flashcards.length > 5) {
+             console.log("⚡ Returning Flashcards from Cache");
+             return res.json({ success: true, result: audioDoc.flashcards });
+        }
+
+        // 2. Ensure Transcript Exists
+        if (!fs.existsSync(transcriptFile)) {
+             if (audioDoc.transcript) {
+                fs.writeFileSync(transcriptFile, audioDoc.transcript);
+             } else {
+                return res.status(400).json({ error: "Please generate a Transcript first." });
+             }
+        }
+
+        // 3. Run Python Script
+        const scriptPath = path.join(process.cwd(), "flashcards.py");
+        const command = `${pythonExec} "${scriptPath}" "${transcriptFile}"`;
+        const env = { ...process.env }; 
+
+        console.log(`Running Flashcard Generator...`);
+        exec(command, { env }, async (error, stdout, stderr) => {
+            if (error) {
+                console.error("Flashcards Error:", stderr);
+                return res.status(500).json({ error: "Flashcard generation failed" });
+            }
+            
+            const flashcardsJson = stdout.trim();
+
+            // Validate it is actual JSON before saving
+            try {
+                JSON.parse(flashcardsJson); // Just to check validity
+                
+                // 4. Update DB
+                audioDoc.flashcards = flashcardsJson; // Save as JSON string
+                await audioDoc.save();
+                
+                console.log("✅ Flashcards saved to DB");
+                res.json({ success: true, result: flashcardsJson });
+            } catch (e) {
+                console.error("Invalid JSON from Python:", flashcardsJson);
+                res.status(500).json({ error: "Failed to parse flashcards" });
+            }
+        });
+    }
 
   } catch (err) {
       console.error("Server Error:", err);

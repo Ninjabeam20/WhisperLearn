@@ -8,7 +8,7 @@ const AudioFileSchema = new mongoose.Schema({
   // We store the results here
   transcript: { type: String, default: "" },
   summary: { type: String, default: "" },
-  flashcards: { type: String, default: "" },
+  flashcards: { type: String, default: "" }, 
   youtubeLinks: { type: String, default: "" }
 });
 
