@@ -1,15 +1,33 @@
 import mongoose from "mongoose";
 
-const AudioFileSchema = new mongoose.Schema({
-  fileName: { type: String, required: true, unique: true }, // The timestamped name
-  originalName: { type: String, required: true },           // The user's filename
-  uploadDate: { type: Date, default: Date.now },
+const AudioDataSchema = new mongoose.Schema({
+  // Team's Fields
+  workspaceName: { type: String, default: "" }, // Removed default here to handle logic in index.js
+  audioFileName: String, 
+  audioFilePath: String, 
   
-  // We store the results here
+  // Your Fields
+  fileName: String, 
+  originalName: String, 
+  
+  // Shared Data
   transcript: { type: String, default: "" },
   summary: { type: String, default: "" },
-  flashcards: { type: String, default: "" }, 
-  youtubeLinks: { type: String, default: "" }
+  
+  // Flashcards
+  flashcards: [{
+    question: String,
+    answer: String,
+    front: String,
+    back: String
+  }],
+  flashcardsRaw: { type: String, default: "" },
+  
+  youtubeLinks: [String],
+  youtubeLinksRaw: { type: String, default: "" },
+
+  createdAt: { type: Date, default: Date.now }
 });
 
-export default mongoose.model("AudioFile", AudioFileSchema);
+// CHANGE "workspaces" TO "audiofiles" HERE
+export default mongoose.model("AudioData", AudioDataSchema, "audiofiles");
