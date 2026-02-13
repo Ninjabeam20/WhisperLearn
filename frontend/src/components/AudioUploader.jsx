@@ -16,8 +16,10 @@ export default function AudioUploader({ onUploaded, fileName }) {
     try {
       const formData = new FormData();
       formData.append("audio", file);
+      // We pass the workspace name if needed, or backend defaults to filename
+      formData.append("workspaceName", file.name);
 
-      const res = await fetch("/api/upload", {
+      const res = await fetch("http://localhost:5000/api/upload", {
         method: "POST",
         body: formData,
       });
@@ -27,8 +29,17 @@ export default function AudioUploader({ onUploaded, fileName }) {
       }
 
       const data = await res.json();
-      // Pass file name along with upload success
-      onUploaded({ ...data, fileName: file.name });
+      
+      // --- THE FIX ---
+      // We must NOT overwrite 'fileName' with 'file.name'. 
+      // We keep data.fileName (the timestamped one from server) 
+      // and ensure originalName is passed for display.
+      onUploaded({ 
+        fileName: data.fileName,      // Server-side name (e.g. 12345-song.mp3)
+        originalName: file.name,      // User-side name (e.g. song.mp3)
+        workspaceId: data.workspaceId // ID for the new folder
+      });
+      
     } catch (e) {
       console.error(e);
       setError("Could not upload audio. Please try again.");
@@ -89,5 +100,3 @@ export default function AudioUploader({ onUploaded, fileName }) {
     </div>
   );
 }
-
-

@@ -13,21 +13,18 @@ function FlashcardViewer() {
   const [isFlipped, setIsFlipped] = useState(false);
   const [progress, setProgress] = useState(0); 
 
-  useEffect(() => {
-    // 1. Start fetching immediately when page loads
+ useEffect(() => {
     const fetchFlashcards = async () => {
       try {
-        // Fake progress bar animation (goes up to 90%)
         const interval = setInterval(() => {
           setProgress((prev) => (prev >= 90 ? 90 : prev + 10));
         }, 800);
 
-        // Call your Backend
         const res = await fetch("http://localhost:5000/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            fileName: decodeURIComponent(fileName), // Handle spaces/special chars
+            fileName: decodeURIComponent(fileName),
             option: "FLASHCARDS",
           }),
         });
@@ -38,28 +35,38 @@ function FlashcardViewer() {
         setProgress(100);
 
         if (data.success) {
-          // Parse the JSON string from Python
           let parsedCards = [];
-          try {
-             parsedCards = typeof data.result === "string" ? JSON.parse(data.result) : data.result;
-          } catch (e) {
-             console.error("JSON Parse error", e);
-             setError("Error parsing flashcard data.");
-             setLoading(false);
-             return;
-          }
-            
-          setFlashcards(parsedCards);
           
-          // Small delay to show 100% before switching view
+          // --- ROBUST PARSING FIX ---
+          if (Array.isArray(data.result)) {
+            // Case A: Backend sent a clean Array (Ideal)
+            parsedCards = data.result;
+          } else if (typeof data.result === "string") {
+            // Case B: Backend sent a String (from Cache or Raw)
+            try {
+              parsedCards = JSON.parse(data.result);
+            } catch (e) {
+              console.error("String parse failed, trying cleanup...");
+              // Fix potential double-stringification or python noise
+              const cleanString = data.result.replace(/```json/g, "").replace(/```/g, "").trim();
+              parsedCards = JSON.parse(cleanString);
+            }
+          }
+
+          // Case C: Validate structure
+          if (!Array.isArray(parsedCards) || parsedCards.length === 0) {
+             throw new Error("Invalid flashcard format received");
+          }
+
+          setFlashcards(parsedCards);
           setTimeout(() => setLoading(false), 500);
         } else {
           setError(data.error || "Failed to generate cards.");
           setLoading(false);
         }
       } catch (err) {
-        console.error(err);
-        setError("Network error. Is the backend running?");
+        console.error("Flashcard Error Details:", err);
+        setError("Failed to parse flashcards. Please try again or check the dashboard.");
         setLoading(false);
       }
     };
