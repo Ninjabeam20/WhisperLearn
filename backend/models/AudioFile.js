@@ -1,20 +1,24 @@
 import mongoose from "mongoose";
 
 const AudioDataSchema = new mongoose.Schema({
-  // Team's Fields
-  workspaceName: { type: String, default: "" }, // Removed default here to handle logic in index.js
+  // --- NEW FIELD: OWNER ---
+  userId: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'User', 
+    required: true // Every file MUST have an owner
+  },
+
+  // ... (Rest is the same)
+  workspaceName: { type: String, default: "" },
   audioFileName: String, 
   audioFilePath: String, 
   
-  // Your Fields
   fileName: String, 
   originalName: String, 
   
-  // Shared Data
   transcript: { type: String, default: "" },
   summary: { type: String, default: "" },
   
-  // Flashcards
   flashcards: [{
     question: String,
     answer: String,
@@ -29,5 +33,4 @@ const AudioDataSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
-// CHANGE "workspaces" TO "audiofiles" HERE
 export default mongoose.model("AudioData", AudioDataSchema, "audiofiles");

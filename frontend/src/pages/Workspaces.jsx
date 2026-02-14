@@ -13,10 +13,18 @@ export default function Workspaces() {
   const [loading, setLoading] = useState(true);
 
   // Fetch workspaces from backend
-  useEffect(() => {
-    fetch('http://localhost:5000/api/workspaces')
-      .then(res => res.json())
+ useEffect(() => {
+    fetch('http://localhost:5000/api/workspaces', { credentials: 'include' })
+      .then(res => {
+        if (res.status === 401) {
+          navigate('/login'); 
+          return null; // Stops here, but passes null to next .then
+        }
+        return res.json();
+      })
       .then(data => {
+        if (!data) return; // <--- ADD THIS LINE (Safety Check)
+
         const workspaces = data.map(workspace => ({
           id: workspace._id,
           name: workspace.workspaceName,

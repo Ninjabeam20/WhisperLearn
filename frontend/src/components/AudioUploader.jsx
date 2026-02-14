@@ -22,6 +22,7 @@ export default function AudioUploader({ onUploaded, fileName }) {
       const res = await fetch("http://localhost:5000/api/upload", {
         method: "POST",
         body: formData,
+        credentials: "include",
       });
 
       if (!res.ok) {

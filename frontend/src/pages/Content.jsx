@@ -22,7 +22,7 @@ export default function Content() {
 
   // Fetch data
   useEffect(() => {
-    fetch(`http://localhost:5000/api/workspace/${folderName}`)
+    fetch(`http://localhost:5000/api/workspace/${folderName}`, { credentials: 'include' }) 
       .then(res => res.json())
       .then(d => {
         setData(d);
