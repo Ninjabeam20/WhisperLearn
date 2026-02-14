@@ -1,217 +1,131 @@
-🎙️ WhisperLearn
-Turn any audio lecture into a comprehensive study guide in minutes.
+# 🎙️ WhisperLearn
 
-WhisperLearn is a full-stack MERN application integrated with powerful Python AI models. It takes audio inputs (lectures, meetings, podcasts) and automatically generates Transcripts, Summaries, Flashcards, and YouTube Video Suggestions, organizing them into neat workspaces.
+**Turn any audio lecture into a comprehensive study guide in minutes.**
 
-🚀 Key Features
-🔐 Secure Authentication: User accounts with Local Login & Google OAuth support.
+WhisperLearn is a **full-stack MERN application** integrated with powerful **Python AI models**.  
+It takes audio inputs (lectures, meetings, podcasts) and automatically generates **Transcripts, Summaries, Flashcards, and YouTube Video Suggestions**, organizing them into neat **workspaces**.
 
-📂 Workspace Dashboard: Organize your audio files into personal workspaces.
+---
 
-📝 Local AI Transcription: Uses OpenAI Whisper (running locally) to transcribe audio with high accuracy without API costs.
+## 🚀 Key Features
 
-🧠 Intelligent Summarization: Uses LLMs (via Groq/Llama 3) to create concise study notes.
+- 🔐 **Secure Authentication**  
+  User accounts with **Local Login** & **Google OAuth** support.
 
-🃏 Smart Flashcards: Automatically generates Q&A flashcards from the transcript for active recall study.
+- 📂 **Workspace Dashboard**  
+  Organize your audio files into personal workspaces.
 
-📺 Contextual Resources: Suggests relevant YouTube videos based on the topics discussed in the audio.
+- 📝 **Local AI Transcription**  
+  Uses **OpenAI Whisper (running locally)** to transcribe audio with high accuracy **without API costs**.
 
-📄 PDF Export: Download your entire study guide as a formatted PDF.
+- 🧠 **Intelligent Summarization**  
+  Uses **LLMs (via Groq / Llama 3)** to create concise study notes.
 
-⚡ Optimistic UI: Instant redirect logic with background processing for a snappy user experience.
+- 🃏 **Smart Flashcards**  
+  Automatically generates **Q&A flashcards** from transcripts for active recall.
 
-🛠️ Tech Stack
+- 📺 **Contextual Resources**  
+  Suggests relevant **YouTube videos** based on topics discussed in the audio.
 
-Frontend
-React (Vite)
+- 📄 **PDF Export**  
+  Download your entire study guide as a **formatted PDF**.
 
-React Router v6 (Navigation & Protected Routes)
+- ⚡ **Optimistic UI**  
+  Instant redirects with background processing for a smooth user experience.
 
-CSS Modules & Custom Gradients (Modern UI)
+---
 
-Backend
-Node.js & Express
+## 🛠️ Tech Stack
 
-MongoDB & Mongoose (Data Storage)
+### Frontend
+- React (Vite)
+- React Router v6 (Navigation & Protected Routes)
+- CSS Modules & Custom Gradients
 
-Passport.js (Authentication)
+### Backend
+- Node.js & Express
+- MongoDB & Mongoose
+- Passport.js (Authentication)
+- Multer (File Uploads)
 
-Multer (File Uploads)
+### AI & Data Science (Python)
+- OpenAI Whisper (Speech-to-Text)
+- Groq API (Llama 3) – Text Generation
+- KeyBERT & SpaCy – Keyword Extraction
+- Pydub – Audio Processing
 
-AI & Data Science (Python)
-OpenAI Whisper (Speech-to-Text)
+---
 
-Groq API (Llama 3) (Text Generation)
+## ⚙️ Prerequisites
 
-KeyBERT & SpaCy (Keyword Extraction)
+Ensure the following are installed:
 
-Pydub (Audio Processing)
+- **Node.js** (v16+) & npm  
+- **Python** (v3.10+)  
+- **MongoDB Community Server** (running on port `27017`)  
+- **FFmpeg** (**CRITICAL** for audio processing)
 
-⚙️ Prerequisites
-Before installing, ensure you have the following installed on your machine:
-
-Node.js (v16+) & npm
-
-Python (v3.10+)
-
-MongoDB Community Server (Running locally on port 27017)
-
-FFmpeg (CRITICAL for audio processing)
-
-Windows: Download from gyan.dev, extract, and add bin to System PATH.
-
-Mac: brew install ffmpeg
+### FFmpeg Installation
+- **Windows**: Download from https://www.gyan.dev/ffmpeg/builds/ and add `bin` to PATH  
+- **Mac**:
+```bash
+brew install ffmpeg
 
 📥 Installation Guide
-
-1. Clone the Repository
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+1️⃣ Clone the Repository
 git clone https://github.com/yourusername/whisperlearn.git
 cd whisperlearn
-2. Backend Setup
-Navigate to the backend folder and install Node dependencies.
-
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+2️⃣ Backend Setup
 cd backend
 npm install
-Python Setup (Virtual Environment):
-To keep dependencies clean, we use a virtual environment.
-
-Mac/Linux:
-
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+Python Setup (Virtual Environment)
+Mac / Linux
 python3 -m venv venv
 source venv/bin/activate
-Windows:
-
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+Windows
 python -m venv venv
 .\venv\Scripts\activate
-Install Python Requirements:
-
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+Install Python Requirements
 pip install openai-whisper pydub torch torchvision torchaudio keybert groq spacy scikit-learn sentence-transformers numpy requests yt-dlp
 python -m spacy download en_core_web_sm
-3. Frontend Setup
-Navigate to the frontend folder and install dependencies.
-
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+3️⃣ Frontend Setup
 cd ../frontend
 npm install
 🔑 Configuration (.env)
-Create a .env file inside the backend/ folder with the following credentials:
-
-code
-Env
-
-download
-
-content_copy
-
-expand_less
+Create a .env file inside the backend/ folder:
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/whisperlearn
 SESSION_SECRET=your_random_secret_string
 
-# Google OAuth (Get from Google Cloud Console)
+# Google OAuth
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-# Groq API (For Summaries/Flashcards - Get free key from console.groq.com)
+# Groq API (Llama 3)
 GROQ_API_KEY=gsk_your_groq_api_key
-Note: For Google OAuth, ensure your Redirect URI in Google Cloud Console is set to http://localhost:5000/auth/google/callback.
-
+📌 Google OAuth Redirect URI
+http://localhost:5000/auth/google/callback
 ▶️ Running the Application
-You need to run the Backend and Frontend terminals simultaneously.
-
-Terminal 1: Backend
-
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+Terminal 1 — Backend
 cd backend
-# Ensure MongoDB is running first!
 node index.js
-Terminal 2: Frontend
-
-code
-Bash
-
-download
-
-content_copy
-
-expand_less
+Ensure MongoDB is running first.
+Terminal 2 — Frontend
 cd frontend
 npm run dev
-Open your browser and go to http://localhost:5173.
-
+🌐 Open: http://localhost:5173
 🐛 Troubleshooting
-1. "FFmpeg not found" error:
-
-Ensure FFmpeg is installed and added to your system's Environment Variables (PATH).
-
-Restart your terminal/IDE after installing FFmpeg.
-
-2. "Module not found" in Python:
-
-Ensure your virtual environment is activated (source venv/bin/activate or .\venv\Scripts\activate) before running the backend.
-
-The backend automatically tries to find the python executable in backend/venv, but manual activation helps debugging.
-
-3. Google Login Error (redirect_uri_mismatch):
-
-Check your Google Cloud Console. The Authorized Redirect URI must match http://localhost:5000/auth/google/callback exactly.
-
+1️⃣ FFmpeg Not Found
+Ensure FFmpeg is installed and added to PATH
+Restart terminal / IDE
+2️⃣ Python Module Not Found
+Ensure virtual environment is activated
+Backend auto-detects backend/venv, but manual activation helps debugging
+3️⃣ Google Login Error (redirect_uri_mismatch)
+Ensure redirect URI matches exactly:
+http://localhost:5000/auth/google/callback
 🤝 Contributing
-Contributions are welcome! Please feel free to submit a Pull Request.
-
+Contributions are welcome!
+Feel free to submit a Pull Request.
 📄 License
 This project is licensed under the MIT License.
