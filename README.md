@@ -1,143 +1,217 @@
-## Audio Workspace MERN App
+🎙️ WhisperLearn
+Turn any audio lecture into a comprehensive study guide in minutes.
 
-This project is a MERN-stack application with a clean frontend-backend separation:
+WhisperLearn is a full-stack MERN application integrated with powerful Python AI models. It takes audio inputs (lectures, meetings, podcasts) and automatically generates Transcripts, Summaries, Flashcards, and YouTube Video Suggestions, organizing them into neat workspaces.
 
-- **Step-based audio workflow** (Upload, Choose Output, Generate)
-- **Collapsible sidebar** with user info and actions
-- **Audio upload** from the browser to an Express backend
+🚀 Key Features
+🔐 Secure Authentication: User accounts with Local Login & Google OAuth support.
 
-### Project Structure
+📂 Workspace Dashboard: Organize your audio files into personal workspaces.
 
-```
-/
-├── frontend/          # Vite + React frontend
-├── backend/            # Node + Express backend
-├── package.json        # Root scripts only
-└── README.md
-```
+📝 Local AI Transcription: Uses OpenAI Whisper (running locally) to transcribe audio with high accuracy without API costs.
 
-### Getting Started
+🧠 Intelligent Summarization: Uses LLMs (via Groq/Llama 3) to create concise study notes.
 
-#### 1. Install Dependencies
+🃏 Smart Flashcards: Automatically generates Q&A flashcards from the transcript for active recall study.
 
-Install dependencies for both frontend and backend:
+📺 Contextual Resources: Suggests relevant YouTube videos based on the topics discussed in the audio.
 
-```bash
-npm run install-all
-```
+📄 PDF Export: Download your entire study guide as a formatted PDF.
 
-This installs dependencies in both `frontend/` and `backend/` directories.
+⚡ Optimistic UI: Instant redirect logic with background processing for a snappy user experience.
 
-#### IMPORTANT
-🐍 Python Setup (Required for AI Features)
-This project uses a local Python script to process audio. You can run this in two ways:
+🛠️ Tech Stack
 
-Option A: The Recommended Way (Using Virtual Env)
-This keeps your system clean.
+Frontend
+React (Vite)
 
-Navigate to the backend folder.
-Create the environment:
+React Router v6 (Navigation & Protected Routes)
+
+CSS Modules & Custom Gradients (Modern UI)
+
+Backend
+Node.js & Express
+
+MongoDB & Mongoose (Data Storage)
+
+Passport.js (Authentication)
+
+Multer (File Uploads)
+
+AI & Data Science (Python)
+OpenAI Whisper (Speech-to-Text)
+
+Groq API (Llama 3) (Text Generation)
+
+KeyBERT & SpaCy (Keyword Extraction)
+
+Pydub (Audio Processing)
+
+⚙️ Prerequisites
+Before installing, ensure you have the following installed on your machine:
+
+Node.js (v16+) & npm
+
+Python (v3.10+)
+
+MongoDB Community Server (Running locally on port 27017)
+
+FFmpeg (CRITICAL for audio processing)
+
+Windows: Download from gyan.dev, extract, and add bin to System PATH.
+
+Mac: brew install ffmpeg
+
+📥 Installation Guide
+
+1. Clone the Repository
 code
 Bash
-python -m venv venv
-# OR for some Mac/Linux setups:
+
+download
+
+content_copy
+
+expand_less
+git clone https://github.com/yourusername/whisperlearn.git
+cd whisperlearn
+2. Backend Setup
+Navigate to the backend folder and install Node dependencies.
+
+code
+Bash
+
+download
+
+content_copy
+
+expand_less
+cd backend
+npm install
+Python Setup (Virtual Environment):
+To keep dependencies clean, we use a virtual environment.
+
+Mac/Linux:
+
+code
+Bash
+
+download
+
+content_copy
+
+expand_less
 python3 -m venv venv
-Install dependencies (You do not need to activate the venv, the code finds it automatically!):
-code
-Bash
-# Windows:
-./venv/Scripts/pip install openai-whisper pydub torch torchvision torchaudio
-
-# Mac/Linux:
-./venv/bin/pip install openai-whisper pydub torch torchvision torchaudio
-Option B: The "Just make it work" Way (Global Install)
-If you don't want to deal with folders, just install globally on your computer:
+source venv/bin/activate
+Windows:
 
 code
 Bash
-pip install openai-whisper pydub torch torchvision torchaudio
-⚠️ Important: You must have FFmpeg installed and added to your system PATH for audio processing to work.
 
+download
 
+content_copy
 
-#### 2. Running the Application
+expand_less
+python -m venv venv
+.\venv\Scripts\activate
+Install Python Requirements:
 
-**Option A: Run both frontend and backend together (recommended for development)**
+code
+Bash
 
-```bash
-npm run dev
-```
+download
 
-This starts both servers concurrently:
-- Frontend: `http://localhost:5173` (Vite dev server)
-- Backend: `http://localhost:5000` (Express API)
+content_copy
 
-**Option B: Run frontend and backend separately**
+expand_less
+pip install openai-whisper pydub torch torchvision torchaudio keybert groq spacy scikit-learn sentence-transformers numpy requests yt-dlp
+python -m spacy download en_core_web_sm
+3. Frontend Setup
+Navigate to the frontend folder and install dependencies.
 
-Run the frontend only:
-```bash
-npm run frontend
-# or
-cd frontend && npm run dev
-```
+code
+Bash
 
-Run the backend only:
-```bash
-npm run backend
-# or
-cd backend && npm run dev
-```
+download
 
-### Backend (Node + Express)
+content_copy
 
-- **Entry Point**: `backend/index.js`
-- **Port**: `5000` (configurable via `PORT` environment variable)
-- **API Endpoints**:
-  - `GET /` - Health check
-  - `POST /api/upload` - Upload audio files
-- **Uploads**: Files are stored in `backend/uploads/`
-- **Dependencies**: Express, Multer, CORS, Mongoose (optional)
-- To run the Whisper model with the backend
-  1.Install Python 3.10.(Ps.dont use any version ahead of 3.10 ,it may not be stable)
-  2.Install FFmpeg and add it to their System Path.
-  3.Run pip install -r backend/requirements.txt.
-  4.Run npm install in the backend folder.
+expand_less
+cd ../frontend
+npm install
+🔑 Configuration (.env)
+Create a .env file inside the backend/ folder with the following credentials:
 
-### Frontend (React + Vite)
+code
+Env
 
-- **Entry Point**: `frontend/src/main.jsx`
-- **Port**: `5173` (Vite default)
-- **Features**:
-  - Three-step workflow UI
-  - Collapsible sidebar
-  - Audio file upload with drag & drop
-  - Smooth animations and transitions
-- **Proxy**: API requests to `/api/*` are proxied to `http://localhost:5000`
+download
 
-### Development Workflow
+content_copy
 
-1. Start both servers: `npm run dev`
-2. Open `http://localhost:5173` in your browser
-3. Upload an audio file to see the UI transition
-4. Backend API is available at `http://localhost:5000`
-
-### Environment Variables
-
-Create a `.env` file in the `backend/` directory (optional):
-
-```env
+expand_less
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
-```
+MONGO_URI=mongodb://127.0.0.1:27017/whisperlearn
+SESSION_SECRET=your_random_secret_string
 
+# Google OAuth (Get from Google Cloud Console)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 
+# Groq API (For Summaries/Flashcards - Get free key from console.groq.com)
+GROQ_API_KEY=gsk_your_groq_api_key
+Note: For Google OAuth, ensure your Redirect URI in Google Cloud Console is set to http://localhost:5000/auth/google/callback.
 
+▶️ Running the Application
+You need to run the Backend and Frontend terminals simultaneously.
 
+Terminal 1: Backend
 
-### Notes
+code
+Bash
 
-- The root `package.json` only contains convenience scripts
-- Each folder (`frontend/`, `backend/`) has its own `package.json` with specific dependencies
-- No shared code dependencies between frontend and backend (clean separation)
+download
 
+content_copy
 
+expand_less
+cd backend
+# Ensure MongoDB is running first!
+node index.js
+Terminal 2: Frontend
+
+code
+Bash
+
+download
+
+content_copy
+
+expand_less
+cd frontend
+npm run dev
+Open your browser and go to http://localhost:5173.
+
+🐛 Troubleshooting
+1. "FFmpeg not found" error:
+
+Ensure FFmpeg is installed and added to your system's Environment Variables (PATH).
+
+Restart your terminal/IDE after installing FFmpeg.
+
+2. "Module not found" in Python:
+
+Ensure your virtual environment is activated (source venv/bin/activate or .\venv\Scripts\activate) before running the backend.
+
+The backend automatically tries to find the python executable in backend/venv, but manual activation helps debugging.
+
+3. Google Login Error (redirect_uri_mismatch):
+
+Check your Google Cloud Console. The Authorized Redirect URI must match http://localhost:5000/auth/google/callback exactly.
+
+🤝 Contributing
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+📄 License
+This project is licensed under the MIT License.
