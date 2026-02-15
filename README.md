@@ -128,4 +128,4 @@ http://localhost:5000/auth/google/callback
 Contributions are welcome!
 Feel free to submit a Pull Request.
 📄 License
-This project is licensed under the MIT License.
+This project is licensed under the MIT License.u

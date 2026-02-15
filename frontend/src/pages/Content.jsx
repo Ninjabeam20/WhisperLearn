@@ -16,13 +16,13 @@ export default function Content() {
     summary: "", 
     flashcards: [], 
     youtubeLinks: [],
-    fileName: "" // Critical for linking to Flashcards
+    fileName: ""
   });
   const [loading, setLoading] = useState(true);
 
   // Fetch data
   useEffect(() => {
-    fetch(`http://localhost:5000/api/workspace/${folderName}`, { credentials: 'include' }) 
+    fetch(`http://localhost:5000/api/workspace/${folderName}`, { credentials: 'include' })
       .then(res => res.json())
       .then(d => {
         setData(d);
@@ -42,12 +42,144 @@ export default function Content() {
     }
   };
 
+  // --- PDF GENERATION LOGIC ---
   const handleDownloadPDF = () => {
     const doc = new jsPDF();
-    doc.setFontSize(18);
-    doc.text(data.workspaceName || "Content", 20, 20);
-    // You can expand this logic for full PDF export
-    doc.save(`${data.workspaceName || "export"}.pdf`);
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 20;
+    const maxLineWidth = pageWidth - margin * 2;
+    let y = 20;
+
+    // Helper to check for page breaks
+    const checkPageBreak = (heightNeeded) => {
+        if (y + heightNeeded >= pageHeight - margin) {
+            doc.addPage();
+            y = 20; // Reset Y to top margin
+        }
+    };
+
+    // 1. TITLE
+    doc.setFontSize(22);
+    doc.setTextColor(45, 27, 61); // Dark Purple
+    doc.text(data.workspaceName || "Study Guide", margin, y);
+    y += 15;
+    
+    // Line Divider
+    doc.setDrawColor(200);
+    doc.line(margin, y, pageWidth - margin, y);
+    y += 15;
+
+    // 2. SUMMARY SECTION
+    if (data.summary) {
+        checkPageBreak(40);
+        doc.setFontSize(16);
+        doc.setTextColor(0);
+        doc.setFont(undefined, 'bold');
+        doc.text("Summary", margin, y);
+        y += 10;
+
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'normal');
+        doc.setTextColor(60);
+        
+        // Wrap text
+        const lines = doc.splitTextToSize(data.summary, maxLineWidth);
+        lines.forEach(line => {
+            checkPageBreak(7);
+            doc.text(line, margin, y);
+            y += 7;
+        });
+        y += 15;
+    }
+
+    // 3. FLASHCARDS SECTION
+    if (data.flashcards && data.flashcards.length > 0) {
+        checkPageBreak(40);
+        doc.setFontSize(16);
+        doc.setTextColor(0);
+        doc.setFont(undefined, 'bold');
+        doc.text("Flashcards", margin, y);
+        y += 10;
+
+        data.flashcards.forEach((card, index) => {
+            checkPageBreak(25); // Approximate height for one card
+            
+            // Question
+            doc.setFontSize(12);
+            doc.setTextColor(0);
+            doc.setFont(undefined, 'bold');
+            const qText = `Q${index + 1}: ${card.front || card.question}`;
+            const qLines = doc.splitTextToSize(qText, maxLineWidth);
+            
+            qLines.forEach(line => {
+                checkPageBreak(6);
+                doc.text(line, margin, y);
+                y += 6;
+            });
+
+            // Answer
+            doc.setFont(undefined, 'normal');
+            doc.setTextColor(80);
+            const aText = `A: ${card.back || card.answer}`;
+            const aLines = doc.splitTextToSize(aText, maxLineWidth);
+            
+            aLines.forEach(line => {
+                checkPageBreak(6);
+                doc.text(line, margin, y);
+                y += 6;
+            });
+            
+            y += 5; // Space between cards
+        });
+        y += 15;
+    }
+
+    // 4. YOUTUBE LINKS
+    if (data.youtubeLinks && data.youtubeLinks.length > 0) {
+        checkPageBreak(30);
+        doc.setFontSize(16);
+        doc.setTextColor(0);
+        doc.setFont(undefined, 'bold');
+        doc.text("Recommended Videos", margin, y);
+        y += 10;
+
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'normal');
+        doc.setTextColor(0, 0, 255); // Blue for links
+
+        data.youtubeLinks.forEach(link => {
+            checkPageBreak(8);
+            doc.textWithLink(link, margin, y, { url: link });
+            y += 8;
+        });
+        y += 15;
+    }
+
+    // 5. TRANSCRIPT SECTION (Start on new page)
+    if (data.transcript) {
+        doc.addPage();
+        y = 20;
+        
+        doc.setFontSize(16);
+        doc.setTextColor(0);
+        doc.setFont(undefined, 'bold');
+        doc.text("Full Transcript", margin, y);
+        y += 10;
+
+        doc.setFontSize(10);
+        doc.setFont(undefined, 'normal');
+        doc.setTextColor(100); // Greyish for transcript
+
+        const lines = doc.splitTextToSize(data.transcript, maxLineWidth);
+        lines.forEach(line => {
+            checkPageBreak(5);
+            doc.text(line, margin, y);
+            y += 5;
+        });
+    }
+
+    doc.save(`${data.workspaceName || "Study_Guide"}.pdf`);
   };
 
   if (loading) {
@@ -157,7 +289,6 @@ export default function Content() {
             )}
           </div>
         </div>
-
       </div>
     </div>
   );

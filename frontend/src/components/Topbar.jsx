@@ -103,7 +103,7 @@ const Topbar = () => {
           </button>
           <button
             className="btn btn-primary nav-cta"
-            onClick={() => navigate('/login')}          >
+            onClick={() => navigate('/login')}>
             Start today &rarr;
           </button>
         </nav>
