@@ -5,6 +5,8 @@
 WhisperLearn is a **full-stack MERN application** integrated with powerful **Python AI models**.  
 It takes audio inputs (lectures, meetings, podcasts) and automatically generates **Transcripts, Summaries, Flashcards, and YouTube Video Suggestions**, organizing them into neat **workspaces**.
 
+Project Link: https://drive.google.com/drive/folders/1CeCo_LEYOSHQN5MIR3BpnHdr8Ysj2JO1?usp=sharing
+
 ---
 
 ## 🚀 Key Features
