@@ -82,29 +82,21 @@ Each method has blind spots on its own: TF-IDF over-favors frequent-but-generic 
 8. **Prompt construction** : build a constrained prompt per keyword (topic + supporting sentences + strict output format) and send to Groq/Llama 3
 
 ```mermaid
-flowchart LR
-    U["User"] --> F["React + Vite Frontend"]
-    F --> B["Express.js Backend"]
-    B --> D["MongoDB"]
-    B --> S["File Storage<br/>uploads/"]
-    B --> O["Output Files<br/>outputs/"]
-
-    F --> A["Auth Pages<br/>Dashboard<br/>Workspace UI"]
-
-    B --> R["REST API Routes"]
-    R --> R1["POST /api/upload"]
-    R --> R2["GET /api/workspaces"]
-    R --> R3["GET /api/workspace/:id"]
-    R --> R4["Auth routes"]
-
-    B --> P["Python subprocess runner"]
-    P --> PY["Whisper + NLP scripts"]
-
-    PY --> O
-    PY --> S
-    PY --> B
-
-    B --> F
+flowchart TD
+A[Raw Whisper transcript] --> B[Text cleaning]
+B --> C[Sentence segmentation]
+C --> D[Filter informative sentences]
+D --> E[Noun phrase extraction]
+D --> F[TF-IDF keyword extraction]
+D --> G[KeyBERT keyword extraction]
+E --> H[Normalize terms]
+F --> H
+G --> H
+H --> I[Vote / rank by cross-method agreement]
+I --> J[Semantic relevance filtering]
+J --> K[Select relevant sentences per keyword]
+K --> L[Build LLM prompt]
+L --> M[LLM generates notes / flashcards]
 ```
 
 This means the LLM never sees a raw transcript dump — it receives a pre-filtered, topic-scoped context per concept, which is why output quality holds up even on long, meandering lecture audio.
@@ -123,10 +115,10 @@ B --> O[Output files: outputs/]
 
 F --> A[Auth pages / dashboard / workspace UI]
 B --> R[REST API routes]
-R --> R1[/api/upload]
-R --> R2[/api/workspaces]
-R --> R3[/api/workspace/:id]
-R --> R4[/auth/*]
+R --> R1["/api/upload"]
+R --> R2["/api/workspaces"]
+R --> R3["/api/workspace/:id"]
+R --> R4["/auth/*"]
 
 B --> P[Python subprocess runner]
 P --> PY[Whisper + NLP scripts]
