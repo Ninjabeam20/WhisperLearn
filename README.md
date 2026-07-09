@@ -2,23 +2,23 @@
 
 **Turn any audio lecture into a comprehensive study guide in minutes.**
 
-Reviewing recorded lectures is slow — you either re-listen at 1x speed or skim a flat transcript with no structure. WhisperLearn takes raw audio (lectures, meetings, podcasts) and turns it into transcripts, summaries, flashcards, and contextual video resources, organized into workspaces you can revisit.
+Reviewing recorded lectures is slow, you either re-listen at 1x speed or skim a flat transcript with no structure. WhisperLearn takes raw audio (lectures, meetings, podcasts) and turns it into transcripts, summaries, flashcards, and contextual video resources, organized into workspaces you can revisit.
 
-It's a full-stack MERN application with a Python AI pipeline underneath — local transcription, multi-method keyword extraction, and LLM-based generation, wired together end to end.
+It's a full-stack MERN application with a Python AI pipeline underneath, local transcription, multi-method keyword extraction, and LLM-based generation, wired together end to end.
 
 Project Link: https://drive.google.com/drive/folders/1CeCo_LEYOSHQN5MIR3BpnHdr8Ysj2JO1?usp=sharing
 ---
 
 ## Key Features
 
-- **Secure Authentication** — Local login & Google OAuth
-- **Workspace Dashboard** — organize audio files into personal workspaces
-- **Local AI Transcription** — OpenAI Whisper running locally, no per-minute API cost
-- **Intelligent Summarization** — Groq / Llama 3 generates concise study notes from filtered context, not raw transcript dumps
-- **Smart Flashcards** — auto-generated Q&A flashcards for active recall
-- **Contextual Resources** — relevant YouTube video suggestions based on topics detected in the audio
-- **PDF Export** — download the full study guide as a formatted PDF
-- **Optimistic UI** — instant redirect with background processing
+- **Secure Authentication** : Local login & Google OAuth
+- **Workspace Dashboard** : organize audio files into personal workspaces
+- **Local AI Transcription** : OpenAI Whisper running locally, no per-minute API cost
+- **Intelligent Summarization** : Groq / Llama 3 generates concise study notes from filtered context, not raw transcript dumps
+- **Smart Flashcards** : auto-generated Q&A flashcards for active recall
+- **Contextual Resources** : relevant YouTube video suggestions based on topics detected in the audio
+- **PDF Export** : download the full study guide as a formatted PDF
+- **Optimistic UI** : instant redirect with background processing
 
 ---
 
@@ -60,19 +60,26 @@ Frontend-->>User: Show transcript, notes, flashcards
 
 Raw lecture transcripts are noisy — filler words, repeated phrases, unstructured rambling. Feeding that directly to an LLM wastes context and produces vague, unfocused output. So before any LLM call, the transcript goes through:
 
-1. **Text cleaning** — normalize casing, strip bracketed noise (`[applause]`, `[music]`), collapse whitespace
-2. **Sentence segmentation** — split into individual sentences so the pipeline can reason over units smaller than "the whole transcript"
-3. **Informative sentence filtering** — discard low-content filler (*"yeah so basically..."*) and keep substantive sentences
-4. **Three-way keyword extraction (parallel voting)** — cleaned sentences are run through three independent extraction methods simultaneously:
-- **TF-IDF** — surfaces statistically frequent, distinctive terms
-- **KeyBERT** — surfaces semantically meaningful terms via embeddings, even if they're not frequent
-- **spaCy noun-phrase extraction** — surfaces domain concepts and named entities
+1. **Text cleaning** : normalize casing, strip bracketed noise (`[applause]`, `[music]`), collapse whitespace
 
-Each method has blind spots on its own: TF-IDF over-favors frequent-but-generic terms, KeyBERT alone can miss domain-specific vocabulary underrepresented in general embeddings, and noun-phrase extraction alone has no sense of importance. Running all three and **voting on cross-method agreement** — a term ranks higher if multiple methods independently surface it — produces a shortlist none of the three would reliably produce alone.
-5. **Normalization** — lemmatize and merge variants (*"model" / "models" / "modeling"* → one concept) before voting
-6. **Semantic relevance filtering** — compare each candidate keyword's embedding against the transcript's dominant topic vector to drop terms that are frequent but off-topic (*"lecture," "today," "example"*)
-7. **Context selection** — for each surviving keyword, pull the sentences most relevant to it
-8. **Prompt construction** — build a constrained prompt per keyword (topic + supporting sentences + strict output format) and send to Groq/Llama 3
+2. **Sentence segmentation** : split into individual sentences so the pipeline can reason over units smaller than "the whole transcript"
+
+3. **Informative sentence filtering** : discard low-content filler (*"yeah so basically..."*) and keep substantive sentences
+
+4. **Three-way keyword extraction (parallel voting)** : cleaned sentences are run through three independent extraction methods simultaneously:
+- **TF-IDF** : surfaces statistically frequent, distinctive terms
+- **KeyBERT** : surfaces semantically meaningful terms via embeddings, even if they're not frequent
+- **spaCy noun-phrase extraction** : surfaces domain concepts and named entities
+
+Each method has blind spots on its own: TF-IDF over-favors frequent-but-generic terms, KeyBERT alone can miss domain-specific vocabulary underrepresented in general embeddings, and noun-phrase extraction alone has no sense of importance. Running all three and **voting on cross-method agreement** : a term ranks higher if multiple methods independently surface it produces a shortlist none of the three would reliably produce alone.
+
+5. **Normalization** : lemmatize and merge variants (*"model" / "models" / "modeling"* → one concept) before voting
+
+6. **Semantic relevance filtering** : compare each candidate keyword's embedding against the transcript's dominant topic vector to drop terms that are frequent but off-topic (*"lecture," "today," "example"*)
+
+7. **Context selection** : for each surviving keyword, pull the sentences most relevant to it
+
+8. **Prompt construction** : build a constrained prompt per keyword (topic + supporting sentences + strict output format) and send to Groq/Llama 3
 
 ```mermaid
 flowchart TD
@@ -122,13 +129,13 @@ PY --> B
 B --> F
 ```
 
-**Frontend** — React + Vite. Pages: landing, login, workspaces, content view, audio generation, flashcard viewer.
+**Frontend** : React + Vite. Pages: landing, login, workspaces, content view, audio generation, flashcard viewer.
 
-**Backend** — Node/Express (`backend/index.js`). Handles auth and sessions, file uploads, MongoDB persistence, spawning Python scripts, and serving API responses.
+**Backend** : Node/Express (`backend/index.js`). Handles auth and sessions, file uploads, MongoDB persistence, spawning Python scripts, and serving API responses.
 
-**Database** — MongoDB stores user accounts, workspace/audio metadata, and user-to-file relationships.
+**Database** : MongoDB stores user accounts, workspace/audio metadata, and user-to-file relationships.
 
-**AI processing** — Python scripts (`audio_processor.py`, `summarizer.py`, `flashcards.py`) handle transcription and the NLP pipeline described above.
+**AI processing** : Python scripts (`audio_processor.py`, `summarizer.py`, `flashcards.py`) handle transcription and the NLP pipeline described above.
 
 ---
 
@@ -161,6 +168,3 @@ B --> F
 - YouTube video suggestions are keyword-matched, not yet re-ranked by transcript context
 
 
-## License
-
-This project is licensed under the MIT License.
